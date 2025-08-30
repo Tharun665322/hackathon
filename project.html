@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMate - AI-Powered PDF Q&A System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+        }
+        
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .upload-section {
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .qa-section {
+            flex: 2;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h2 {
+            color: #6a11cb;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .upload-area {
+            border: 3px dashed #6a11cb;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            background-color: #f9f7ff;
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .uploaded-files {
+            margin-top: 20px;
+        }
+        
+        .file-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+        
+        .file-list li {
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .file-list li .remove-btn {
+            color: #ff4757;
+            cursor: pointer;
+        }
+        
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            background: #fafafa;
+            max-height: 400px;
+        }
+        
+        .message {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            max-width: 80%;
+            line-height: 1.5;
+        }
+        
+        .user-message {
+            background: #e3f2fd;
+            margin-left: auto;
+            border-bottom-right-radius: 0;
+        }
+        
+        .ai-message {
+            background: #f0f4ff;
+            margin-right: auto;
+            border-bottom-left-radius: 0;
+        }
+        
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .question-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: none;
+            height: 60px;
+        }
+        
+        .question-input:focus {
+            outline: none;
+            border-color: #6a11cb;
+        }
+        
+        .ask-btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .ask-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .tech-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .badge {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .feature {
+            flex: 1;
+            min-width: 250px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+            margin-top: 40px;
+        }
+        
+        .backend-info {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h1>StudyMate</h1>
+            <p>An AI-Powered PDF-Based Q&A System for Students</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <h2>Upload Study Materials</h2>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <p>Click to upload PDF files or drag & drop them here</p>
+                    <input type="file" id="fileInput" class="file-input" accept=".pdf" multiple>
+                </div>
+                <button class="btn" id="processBtn">
+                    <i class="fas fa-cogs"></i> Process Documents
+                </button>
+                
+                <div class="uploaded-files">
+                    <h3>Uploaded Files</h3>
+                    <ul class="file-list" id="fileList">
+                        <li>No files uploaded yet</li>
+                    </ul>
+                </div>
+                
+                <div class="tech-badges">
+                    <span class="badge">PyMuPDF</span>
+                    <span class="badge">FAISS</span>
+                    <span class="badge">SentenceTransformers</span>
+                </div>
+            </div>
+            
+            <div class="qa-section">
+                <h2>Ask Questions About Your Documents</h2>
+                <div class="chat-container" id="chatContainer">
+                    <div class="message ai-message">
+                        Hi there! I'm StudyMate, your AI learning assistant. Upload your PDF study materials and ask me any questions about them.
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <textarea class="question-input" id="questionInput" placeholder="Type your question here..."></textarea>
+                    <button class="ask-btn" id="askBtn">Ask</button>
+                </div>
+                
+                <div class="tech-badges">
+                    <span class="badge">IBM Watsonx</span>
+                    <span class="badge">Mixtral-8x7B-Instruct</span>
+                    <span class="badge">Streamlit</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3>Conversational Q&A</h3>
+                <p>Ask natural-language questions and receive contextual answers from your study materials.</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <h3>Text Extraction</h3>
+                <p>Efficiently extracts and chunks content from multiple PDFs for high-quality processing.</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3>Semantic Search</h3>
+                <p>Retrieves the most relevant text chunks using advanced embeddings and similarity search.</p>
+            </div>
+        </div>
+        
+        <div class="backend-info">
+            <h2>Backend Integration</h2>
+            <p>This frontend connects to a Python backend with the following API endpoints:</p>
+            
+            <h3>API Endpoints:</h3>
+            <div class="code-block">
+                // Upload and process PDF files<br>
+                POST /api/upload-pdf<br>
+                <br>
+                // Ask a question about processed documents<br>
+                POST /api/ask-question<br>
+                {<br>
+                &nbsp;&nbsp;"question": "What is machine learning?"<br>
+                }<br>
+                <br>
+                // Get processing status<br>
+                GET /api/processing-status
+            </div>
+            
+            <h3>Example Backend Code (Flask):</h3>
+            <div class="code-block">
+                from flask import Flask, request, jsonify<br>
+                from flask_cors import CORS<br>
+                import PyPDF2<br>
+                import google.generativeai as genai<br>
+                <br>
+                app = Flask(__name__)<br>
+                CORS(app)  # Enable CORS for frontend-backend communication<br>
+                <br>
+                @app.route('/api/upload-pdf', methods=['POST'])<br>
+                def upload_pdf():<br>
+                &nbsp;&nbsp;if 'file' not in request.files:<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;return jsonify({'error': 'No file uploaded'}), 400<br>
+                &nbsp;&nbsp;<br>
+                &nbsp;&nbsp;file = request.files['file']<br>
+                &nbsp;&nbsp;if file.filename == '':<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;return jsonify({'error': 'No file selected'}), 400<br>
+                &nbsp;&nbsp;<br>
+                &nbsp;&nbsp;# Extract text from PDF<br>
+                &nbsp;&nbsp;pdf_reader = PyPDF2.PdfReader(file)<br>
+                &nbsp;&nbsp;text = ""<br>
+                &nbsp;&nbsp;for page in pdf_reader.pages:<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;text += page.extract_text() + "\n"<br>
+                &nbsp;&nbsp;<br>
+                &nbsp;&nbsp;return jsonify({'text': text[:1000] + '...'})<br>
+                <br>
+                @app.route('/api/ask-question', methods=['POST'])<br>
+                def ask_question():<br>
+                &nbsp;&nbsp;data = request.get_json()<br>
+                &nbsp;&nbsp;question = data.get('question')<br>
+                &nbsp;&nbsp;<br>
+                &nbsp;&nbsp;# Process question with AI model<br>
+                &nbsp;&nbsp;response = generate_answer(question)<br>
+                &nbsp;&nbsp;<br>
+                &nbsp;&nbsp;return jsonify({'answer': response})<br>
+                <br>
+                if __name__ == '__main__':<br>
+                &nbsp;&nbsp;app.run(debug=True, port=5000)
+            </div>
+            
+            <h3>Frontend-Backend Connection Code:</h3>
+            <div class="code-block">
+                // Base URL for backend API<br>
+                const API_BASE_URL = 'http://localhost:5000/api';<br>
+                <br>
+                // Function to upload PDF to backend<br>
+                async function uploadPDFToBackend(file) {<br>
+                &nbsp;&nbsp;const formData = new FormData();<br>
+                &nbsp;&nbsp;formData.append('file', file);<br>
+                <br>
+                &nbsp;&nbsp;try {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;const response = await fetch(`${API_BASE_URL}/upload-pdf`, {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;method: 'POST',<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;body: formData<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;return await response.json();<br>
+                &nbsp;&nbsp;} catch (error) {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;console.error('Error uploading PDF:', error);<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;throw error;<br>
+                &nbsp;&nbsp;}<br>
+                }<br>
+                <br>
+                // Function to send question to backend<br>
+                async function askQuestionToBackend(question) {<br>
+                &nbsp;&nbsp;try {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;const response = await fetch(`${API_BASE_URL}/ask-question`, {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;method: 'POST',<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;headers: {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Content-Type': 'application/json'<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;body: JSON.stringify({ question })<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;return await response.json();<br>
+                &nbsp;&nbsp;} catch (error) {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;console.error('Error asking question:', error);<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;throw error;<br>
+                &nbsp;&nbsp;}<br>
+                }
+            </div>
+        </div>
+        
+        <footer>
+            <p>StudyMate - AI-Powered PDF-Based Q&A System for Students</p>
+            <p>Technologies: Python, Streamlit, IBM Watson, HuggingFace, PyMuPDF, Mistral, FAISS</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const fileList = document.getElementById('fileList');
+            const processBtn = document.getElementById('processBtn');
+            const questionInput = document.getElementById('questionInput');
+            const askBtn = document.getElementById('askBtn');
+            const chatContainer = document.getElementById('chatContainer');
+            
+            let uploadedFiles = [];
+            let extractedTexts = [];
+            
+            // Base URL for backend API - change this to your actual backend URL
+            const API_BASE_URL = 'http://localhost:5000/api';
+            
+            // Upload area functionality
+            uploadArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '#f0f4ff';
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.backgroundColor = '';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleFiles(e.dataTransfer.files);
+                }
+            });
+            
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files.length > 0) {
+                    handleFiles(fileInput.files);
+                }
+            });
+            
+            function handleFiles(files) {
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (file.type === 'application/pdf') {
+                        uploadedFiles.push(file);
+                    }
+                }
+                updateFileList();
+            }
+            
+            function updateFileList() {
+                fileList.innerHTML = '';
+                
+                if (uploadedFiles.length === 0) {
+                    fileList.innerHTML = '<li>No files uploaded yet</li>';
+                    return;
+                }
+                
+                uploadedFiles.forEach((file, index) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <span>${file.name}</span>
+                        <span class="remove-btn" data-index="${index}">
+                            <i class="fas fa-times"></i>
+                        </span>
+                    `;
+                    fileList.appendChild(li);
+                });
+                
+                // Add event listeners to remove buttons
+                document.querySelectorAll('.remove-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = parseInt(e.currentTarget.getAttribute('data-index'));
+                        uploadedFiles.splice(index, 1);
+                        updateFileList();
+                    });
+                });
+            }
+            
+            // Process button functionality
+            processBtn.addEventListener('click', async () => {
+                if (uploadedFiles.length === 0) {
+                    addMessage('Please upload at least one PDF file first.', 'ai');
+                    return;
+                }
+                
+                addMessage('Processing your documents... This may take a moment.', 'ai');
+                
+                // For demo purposes, we'll simulate processing
+                // In a real application, you would send the files to the backend
+                try {
+                    // Simulate API call to backend
+                    const processingMessage = addMessage('Communicating with backend server...', 'ai');
+                    
+                    // This would be the actual code to send files to backend:
+                    /*
+                    for (const file of uploadedFiles) {
+                        const formData = new FormData();
+                        formData.append('file', file);
+                        
+                        const response = await fetch(`${API_BASE_URL}/upload-pdf`, {
+                            method: 'POST',
+                            body: formData
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error('Failed to upload PDF');
+                        }
+                        
+                        const result = await response.json();
+                        extractedTexts.push(result.text);
+                    }
+                    */
+                    
+                    // Simulate processing delay
+                    setTimeout(() => {
+                        processingMessage.textContent = 'Your documents have been processed successfully! You can now ask questions about them.';
+                        processBtn.innerHTML = '<i class="fas fa-check"></i> Documents Processed';
+                        processBtn.style.background = 'linear-gradient(to right, #00b09b, #96c93d)';
+                    }, 2000);
+                } catch (error) {
+                    addMessage('Error processing documents: ' + error.message, 'ai');
+                }
+            });
+            
+            // Ask button functionality
+            askBtn.addEventListener('click', askQuestion);
+            questionInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    askQuestion();
+                }
+            });
+            
+            async function askQuestion() {
+                const question = questionInput.value.trim();
+                
+                if (question === '') {
+                    return;
+                }
+                
+                if (uploadedFiles.length === 0) {
+                    addMessage('Please upload and process at least one PDF file first.', 'ai');
+                    return;
+                }
+                
+                addMessage(question, 'user');
+                questionInput.value = '';
+                
+                // Show loading state
+                const askBtnOriginal = askBtn.innerHTML;
+                askBtn.innerHTML = '<div class="loading"></div>';
+                askBtn.disabled = true;
+                
+                try {
+                    // This would be the actual code to ask question to backend:
+                    /*
+                    const response = await fetch(`${API_BASE_URL}/ask-question`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            question: question,
+                            context: extractedTexts.join('\n\n') // Pass extracted text as context
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error('Failed to get answer');
+                    }
+                    
+                    const result = await response.json();
+                    addMessage(result.answer, 'ai');
+                    */
+                    
+                    // Simulate API delay
+                    setTimeout(() => {
+                        // Simulate different answers based on question keywords
+                        let response = '';
+                        
+                        if (question.toLowerCase().includes('machine learning')) {
+                            response = 'Machine learning is a subset of artificial intelligence that focuses on building systems that learn from data. It allows computers to learn and improve from experience without being explicitly programmed. Based on your uploaded materials, ML algorithms are typically categorized as supervised, unsupervised, or reinforcement learning.';
+                        } else if (question.toLowerCase().includes('neural network')) {
+                            response = 'Neural networks are computing systems inspired by the human brain. They consist of interconnected nodes (neurons) that process and transmit information. Deep learning uses complex neural networks with many layers. Your documents mention that these networks excel at pattern recognition tasks like image classification and natural language processing.';
+                        } else if (question.toLowerCase().includes('python')) {
+                            response = 'Python is a high-level, interpreted programming language known for its readability and versatility. It is widely used in data science, web development, automation, and scientific computing. According to your study materials, Python\'s extensive libraries like NumPy, Pandas, and TensorFlow make it particularly popular for AI and machine learning projects.';
+                        } else {
+                            response = 'Based on the provided materials, the answer to your question would typically be found in the sections discussing core concepts and applications. The documents mention several relevant approaches to this topic, with emphasis on practical implementations and theoretical foundations. For more specific information, please ensure your question relates directly to the uploaded documents.';
+                        }
+                        
+                        addMessage(response, 'ai');
+                        
+                        // Restore button
+                        askBtn.innerHTML = askBtnOriginal;
+                        askBtn.disabled = false;
+                    }, 1500);
+                } catch (error) {
+                    addMessage('Error getting answer: ' + error.message, 'ai');
+                    
+                    // Restore button
+                    askBtn.innerHTML = askBtnOriginal;
+                    askBtn.disabled = false;
+                }
+            }
+            
+            function addMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(sender === 'user' ? 'user-message' : 'ai-message');
+                messageDiv.textContent = text;
+                
+                chatContainer.appendChild(messageDiv);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                
+                return messageDiv;
+            }
+        });
+    </script>
+</body>
+</html>
